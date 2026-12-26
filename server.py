@@ -186,6 +186,7 @@ def search_notices(query: str, max_results: int = 5, user_role: str = "student")
     if not isinstance(max_results, int) or not 1 <= max_results <= MAX_RESULTS_LIMIT:
         raise ToolError(f"max_results must be a whole number from 1 to {MAX_RESULTS_LIMIT}; got {max_results!r}.")
     hits = retriever.search(query, user_role=caller_role(), k=max_results)
+    hits = [h for h in hits if h["score"] > 0]      # a notice sharing no word with the query is noise
     return fit_budget([(BY_ID[h["doc_id"]], h["text"].split("\n", 1)[-1]) for h in hits])
 
 
